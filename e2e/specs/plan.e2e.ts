@@ -272,6 +272,34 @@ describe("Plan mode", () => {
     expect(await obsidianPage.read(NOTE)).toBe("- [ ] One #gtd/next-week\n- [ ] Two #gtd/someday\n- [ ] Three #gtd/today\n");
   });
 
+  it("names a later dropped change in a new notice once the first was closed", async () => {
+    const notices = () => browser.execute(() => Array.from(document.querySelectorAll(".notice"), (el) => el.textContent ?? "")
+      .filter((text) => text.includes("lost their planned changes")));
+    await enterPlanMode();
+    await move(NOTE, 0, "this-week");
+    await move(NOTE, 1, "someday");
+    await waitForApplyText("Apply 2 changes");
+
+    await obsidianPage.write(NOTE, "- [ ] Two #gtd/today\n- [ ] Three #gtd/today\n");
+    await browser.waitUntil(async () => (await notices()).some((text) => text.includes("• One")), {
+      timeoutMsg: "no notice named the first dropped change",
+    });
+    await browser.execute(() => Array.from(document.querySelectorAll<HTMLElement>(".notice"))
+      .find((el) => el.textContent?.includes("lost their planned changes"))?.click());
+    await browser.waitUntil(async () => (await notices()).length === 0, { timeoutMsg: "the notice never closed" });
+
+    // An edit that drops nothing leaves it closed.
+    await writeNote("- [ ] Two #gtd/today\n- [ ] Three #gtd/today\n- [ ] Four #gtd/today\n", "Four");
+    expect(await notices()).toEqual([]);
+
+    await obsidianPage.write(NOTE, "- [ ] Three #gtd/today\n- [ ] Four #gtd/today\n");
+    await browser.waitUntil(async () => (await notices()).some((text) => text.includes("• Two")), {
+      timeoutMsg: "no notice named the second dropped change",
+    });
+    expect(await notices()).toHaveLength(1);
+    expect((await notices())[0]).not.toContain("• One");
+  });
+
   it("leaves a note alone when it changed under Apply, and keeps its change planned", async () => {
     await enterPlanMode();
     await move(NOTE, 0, "this-week");

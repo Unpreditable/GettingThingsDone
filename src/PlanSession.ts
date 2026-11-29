@@ -22,7 +22,7 @@ import {
   undo as undoPlan,
   undoBlocked,
 } from "./core/plan/Plan";
-import type { Conflict, Plan, PlannedChange, PlanStep } from "./core/plan/Plan";
+import type { Conflict, DroppedChange, Plan, PlannedChange, PlanStep } from "./core/plan/Plan";
 import { readPlanFields, writePlanFields } from "./core/plan/PlanFields";
 import { groupPlanned, plannedLine } from "./core/plan/PlanOverlay";
 import { reconcilePlan, syncFileChange, syncPurge, syncRename } from "./core/plan/PlanSync";
@@ -86,6 +86,10 @@ export class PlanSession {
   /** Entry id → task text, from the last render, for naming tasks that are gone. */
   private texts = new Map<string, string>();
   private droppedNotice: Notice | null = null;
+  /** What `droppedNotice` lists. */
+  private listedDrops: DroppedChange[] = [];
+  /** Drops listed in a notice the user has closed. */
+  private readDrops = new WeakSet<DroppedChange>();
   private appliedCount = 0;
   private frozenSummary: PlanSummary = EMPTY_SUMMARY;
   private endTimer?: number;
@@ -494,7 +498,12 @@ export class PlanSession {
   }
 
   private showDropped(): void {
-    const dropped = this.plan?.dropped ?? [];
+    if (this.droppedNotice && !this.droppedNotice.containerEl.isConnected) {
+      for (const drop of this.listedDrops) this.readDrops.add(drop);
+      this.droppedNotice = null;
+    }
+    const dropped = (this.plan?.dropped ?? []).filter((d) => !this.readDrops.has(d));
+    this.listedDrops = dropped;
     if (dropped.length === 0) {
       this.droppedNotice?.hide();
       this.droppedNotice = null;
