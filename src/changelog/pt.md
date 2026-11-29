@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 #### Novidades
 - Modo plano: reorganize as tarefas numa pré-visualização do painel e depois aplique todas as alterações às suas notas de uma vez, ou descarte-as. Inicie-o pelo botão de plano no cabeçalho do painel, ou execute **Entrar no modo plano**.

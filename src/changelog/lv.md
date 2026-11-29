@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 #### Jaunums
 - Plānošanas režīms: pārkārtojiet uzdevumus paneļa priekšskatījumā un pēc tam lietojiet visas izmaiņas piezīmēs uzreiz vai atmetiet tās. Ieslēdziet to ar plānošanas pogu paneļa galvenē vai ar **Ieslēgt plānošanas režīmu**.

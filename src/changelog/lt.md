@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 #### Nauja
 - Planavimo režimas: pertvarkykite užduotis skydelio peržiūroje, tada visus pakeitimus iš karto pritaikykite pastaboms arba juos atmeskite. Įjunkite jį planavimo mygtuku skydelio antraštėje arba komanda **Įjungti planavimo režimą**.

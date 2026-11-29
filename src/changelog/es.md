@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 #### Novedades
 - Modo plan: reorganiza las tareas en una vista previa del panel y luego aplica todos los cambios a tus notas de una vez, o descártalos. Inícialo con el botón de plan en la cabecera del panel, o ejecuta **Entrar en modo plan**.

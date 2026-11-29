@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 #### Uus
 - Planeerimisrežiim: korralda ülesandeid paneeli eelvaates ümber ja rakenda siis kõik muudatused korraga märkmetesse või loobu neist. Ava see paneeli päises oleva planeerimisnupuga või käsuga **Ava planeerimisrežiim**.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 #### Neu
 - Planungsmodus: Ordne Aufgaben in einer Vorschau des Panels neu und übernimm dann alle Änderungen auf einmal in deine Notizen oder verwirf sie. Starte ihn über die Plan-Schaltfläche im Kopf des Panels oder mit **Planungsmodus starten**.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 #### Features
 - Plan mode: rearrange tasks in a preview of the panel, then apply every change to your notes at once, or discard them. Start it from the plan button in the panel header, or run **Enter plan mode**.

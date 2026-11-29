@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 #### Nouveautés
 - Mode plan : réorganisez vos tâches dans un aperçu du panneau, puis appliquez toutes les modifications à vos notes en une fois, ou abandonnez-les. Lancez-le avec le bouton de plan dans l'en-tête du panneau, ou avec **Passer en mode plan**.
