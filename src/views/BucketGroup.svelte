@@ -66,9 +66,10 @@
     };
     reorder: { bucketId: string; orderedTaskIds: string[] };
     dismiss: { task: TaskRecord };
+    toggleCollapsed: null;
   }>();
 
-  let collapsed = false;
+  export let collapsed = false;
   let headerDragOver = false;
   let taskListEl: HTMLElement;
   let sortable: Sortable;
@@ -92,7 +93,7 @@
   $: totalCount = visibleTasks.length;
 
   function toggleCollapsed() {
-    collapsed = !collapsed;
+    dispatch("toggleCollapsed");
   }
 
   function handleHeaderDragEnter(e: DragEvent) {

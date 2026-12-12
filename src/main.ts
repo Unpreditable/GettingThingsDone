@@ -11,7 +11,7 @@ import {
   getLinkpath,
 } from "obsidian";
 import { mount, unmount } from "svelte";
-import { writable, type Writable } from "svelte/store";
+import { get, writable, type Writable } from "svelte/store";
 
 import { PluginSettings, DEFAULT_SETTINGS, DEFAULT_BUCKETS, activeOrderKeyScheme, getActiveScope, getTaskFilter, isPathInScope, migrateSettingsData, normalizeSettingsShapes, shouldAdoptCatchAll, shouldRecommendCatchAll } from "./settings";
 import { GtdSettingsTab } from "./settings-tab";
@@ -50,6 +50,7 @@ import { WhatsNewModal } from "./views/WhatsNewModal";
 import { PANEL_NOTICES, seedLastNoticeSeen, settleUnknownNotice } from "./core/PanelNotices";
 import { PlanSession } from "./PlanSession";
 import { PlanIntroModal } from "./views/PlanIntroModal";
+import { COLLAPSED_STORAGE_KEY, readCollapsed, toggleCollapsed } from "./core/CollapsedBuckets";
 
 const VIEW_TYPE_GTD = "gtd-tasks-panel";
 
@@ -68,6 +69,8 @@ export default class GtdTasksPlugin extends Plugin {
   settings: PluginSettings = DEFAULT_SETTINGS;
   taskIndex!: TaskIndex;
   planSession!: PlanSession;
+  /** IDs of the buckets the panel shows collapsed, on this device. */
+  collapsedBuckets$ = writable<string[]>([]);
   private settingsTab?: GtdSettingsTab;
   languageChangeNotice = false;
   private statusBarItem?: HTMLElement;
@@ -81,6 +84,7 @@ export default class GtdTasksPlugin extends Plugin {
 
   async onload() {
     await this.loadSettings();
+    this.collapsedBuckets$.set(readCollapsed(this.app.loadLocalStorage(COLLAPSED_STORAGE_KEY)));
 
     this.taskIndex = new TaskIndex(
       this.app,
@@ -597,6 +601,12 @@ export default class GtdTasksPlugin extends Plugin {
     }
   }
 
+  toggleBucketCollapsed(bucketId: string) {
+    const bucketIds = [TO_REVIEW_ID, ...this.settings.buckets.map((b) => b.id)];
+    this.collapsedBuckets$.update((collapsed) => toggleCollapsed(collapsed, bucketId, bucketIds));
+    this.app.saveLocalStorage(COLLAPSED_STORAGE_KEY, get(this.collapsedBuckets$));
+  }
+
   private async activateView(bucketId?: string) {
     const { workspace } = this.app;
 
@@ -685,6 +695,8 @@ class GtdPanelView extends ItemView {
         celebrationImageUrls$: this.celebrationImageUrls$,
         languageChangeNotice$: this.languageChangeNotice$,
         plan$: this.plugin.planSession.state$,
+        collapsedBuckets$: this.plugin.collapsedBuckets$,
+        onToggleCollapsed: (bucketId: string) => this.plugin.toggleBucketCollapsed(bucketId),
         onRevert: (task: TaskRecord, what: "bucket" | "date") => this.plugin.planSession.revert(task, what),
         onUndo: () => this.plugin.planSession.undo(),
         onRedo: () => this.plugin.planSession.redo(),

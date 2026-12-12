@@ -258,6 +258,20 @@ describe("The panel", () => {
     });
     expect(await tasksIn("to-review")).toEqual([]);
   });
+
+  it("keeps a collapsed bucket collapsed after the plugin reloads", async () => {
+    const header = `.gtd-bucket[data-bucket-id="someday"] .gtd-bucket-header`;
+    await $(header).click();
+    await $(`${header}.collapsed`).waitForExist({ timeoutMsg: "Someday never collapsed" });
+    await togglePlugin(GTD);
+    await browser.executeObsidian(({ app }, id) => {
+      (app as unknown as { commands: Commands }).commands.executeCommandById(`${id}:open-gtd-panel`);
+    }, GTD);
+    await $(ROW).waitForDisplayed();
+    expect(await $(`${header}.collapsed`).isExisting()).toBe(true);
+    expect(await tasksIn("someday")).toEqual([]);
+    expect(await tasksIn("today")).toEqual(["Call the plumber"]);
+  });
 });
 
 const GRIP = ".gtd-drag-handle";

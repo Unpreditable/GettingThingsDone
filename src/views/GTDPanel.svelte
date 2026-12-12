@@ -39,6 +39,8 @@
   export let celebrationImageUrls$: Readable<string[]>;
   export let languageChangeNotice$: Readable<boolean>;
   export let plan$: Readable<PlanViewState>;
+  export let collapsedBuckets$: Readable<string[]>;
+  export let onToggleCollapsed: (bucketId: string) => void;
   // Peek shows the real tasks in the plan's place, read-only.
   let peeking = false;
   $: bucketGroups = peeking ? plan.realGroups : $bucketGroups$;
@@ -47,6 +49,7 @@
   $: celebrationImageUrls = $celebrationImageUrls$;
   $: showLanguageBanner = $languageChangeNotice$;
   $: plan = $plan$;
+  $: collapsedBuckets = new Set($collapsedBuckets$);
   $: planning = plan.phase === "planning";
   // While Apply runs and its animation plays, the rows are settled: nothing to change.
   $: readOnly = peeking || plan.phase === "applying" || plan.phase === "applied";
@@ -931,6 +934,8 @@
         planNotes={peeking ? {} : plan.notes}
         delta={deltas[group.bucketId] ?? null}
         {applyMarks}
+        collapsed={collapsedBuckets.has(group.bucketId)}
+        on:toggleCollapsed={() => onToggleCollapsed(group.bucketId)}
         on:move={(e) => handleMove(e.detail.task, e.detail.targetBucketId)}
         on:toggle={(e) => handleToggle(e.detail.task)}
         on:navigate={(e) => onNavigate(e.detail.task)}
