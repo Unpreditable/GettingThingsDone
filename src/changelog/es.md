@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.1
 
 #### Mejoras
 - El panel recuerda qué categorías has contraído, por separado en cada dispositivo.

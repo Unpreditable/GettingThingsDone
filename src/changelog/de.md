@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.1
 
 #### Verbessert
 - Das Panel merkt sich, welche Kategorien du eingeklappt hast, auf jedem Gerät separat.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.1
 
 #### Patobulinimai
 - Skydelis prisimena, kurias kategorijas sutraukėte, kiekviename įrenginyje atskirai.

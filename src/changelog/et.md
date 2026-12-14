@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.1
 
 #### Täiustused
 - Paneel jätab meelde, millised kategooriad oled ahendanud, igas seadmes eraldi.

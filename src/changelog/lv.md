@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.1
 
 #### Uzlabojumi
 - Panelis atceras, kuras kategorijas esat sakļāvis, katrā ierīcē atsevišķi.

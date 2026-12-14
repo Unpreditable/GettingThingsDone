@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.1
 
 #### Améliorations
 - Le panneau se souvient des catégories que vous avez repliées, séparément sur chaque appareil.

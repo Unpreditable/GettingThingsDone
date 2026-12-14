@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.1
 
 #### Improvements
 - The panel remembers which buckets you collapsed, separately on each device.

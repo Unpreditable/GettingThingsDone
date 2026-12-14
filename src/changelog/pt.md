@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.1
 
 #### Melhorias
 - O painel lembra-se das categorias que recolheu, separadamente em cada dispositivo.
