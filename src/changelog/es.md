@@ -1,3 +1,10 @@
+## Unreleased
+
+#### Mejoras
+- El panel recuerda qué categorías has contraído, por separado en cada dispositivo.
+- Las etiquetas escritas en una tarea se muestran ahora donde las escribiste, en el panel y en cualquier lugar donde aparezca el texto de la tarea. Al hacer clic en una, se abre la búsqueda de esa etiqueta. Desactívalas en Ajustes → Mostrar etiquetas.
+- Al pasar el ratón sobre una subtarea marcada con ↖, la ventana emergente indica ahora su tarea principal y la categoría de esta.
+
 ## 0.4.0
 
 #### Novedades

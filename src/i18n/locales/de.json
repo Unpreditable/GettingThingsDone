@@ -265,7 +265,7 @@
       },
       "hideText": {
         "name": "Globalen Filter aus dem Aufgabentext entfernen",
-        "description": "Blendet den Filtertext im Panel aus, wo er als eigenes Wort steht. Tags werden immer ausgeblendet. Notizen werden nicht verändert."
+        "description": "Blendet den Filtertext im Panel aus, wo er als eigenes Wort steht. Notizen werden nicht verändert."
       }
     },
     "behaviour": {
@@ -319,9 +319,13 @@
         "descriptionOverdue": "Fälligkeitsdatum ist verstrichen.",
         "descriptionMisfiled": "früher fällig als ihre Kategorie, z. B. heute fällig, aber in {{later}}."
       },
+      "showTags": {
+        "name": "Tags anzeigen",
+        "description": "Zeigt die Tags im Text einer Aufgabe."
+      },
       "openLinks": {
         "name": "Links aus dem Panel öffnen",
-        "description": "Ein Klick auf einen Link öffnet ihn, nicht die Notiz der Aufgabe."
+        "description": "Ein Klick auf einen Link oder Tag öffnet ihn, nicht die Notiz der Aufgabe."
       },
       "compactView": {
         "name": "Kompakte Ansicht",

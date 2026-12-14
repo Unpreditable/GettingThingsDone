@@ -36,6 +36,11 @@ export interface TaskRecord {
   blockId: string | null;
   /** All tags found on this task line (without #). */
   tags: string[];
+  /**
+   * The text as shown: `text` with its tags left where they are written.
+   * Display only — `text` stays the task's identity.
+   */
+  displayText: string;
   /** Value of inline field, e.g. 'today' for [horizon:: today]. Null if absent. */
   inlineField: string | null;
   /** Indentation depth: 0 = top-level, 1 = child, 2 = grandchild, etc. */
@@ -105,14 +110,21 @@ export interface TaskFilter {
   bucketField?: string;
 }
 
-const WHOLE_TAG_REGEX = /^#[\w/-]+$/;
+/**
+ * A tag as Obsidian reads one: at the start or after a space, in any alphabet,
+ * not digits alone. For what is shown only: TAG_REGEX decides the identity text,
+ * and a change there would lose every saved position of a task with such a tag.
+ */
+const TAG_CHAR = "[^\\u2000-\\u206F\\u2E00-\\u2E7F'!\"#$%&()*+,.:;<=>?@^`{|}~\\[\\]\\\\\\s]";
+const SHOWN_TAG = `(?<=^|\\s)#(?!\\d+(?!${TAG_CHAR}))${TAG_CHAR}+`;
+const SHOWN_TAG_REGEX = new RegExp(SHOWN_TAG, "g");
+const WHOLE_TAG_REGEX = new RegExp(`^${SHOWN_TAG}$`);
 
 /**
  * A task's text as the panel shows it while the global filter is hidden:
  * each string is cut where it stands as a whole word, so one inside a longer
  * word stays. For display only — `text` itself feeds the task id and the
- * saved-order key. Tag-shaped strings are skipped: stripMetadata has already
- * removed every tag from `text`.
+ * saved-order key. Tag-shaped strings are skipped: shownText cuts those.
  */
 export function hideFilterText(text: string, strings: string[]): string {
   let result = text;
@@ -121,6 +133,27 @@ export function hideFilterText(text: string, strings: string[]): string {
     result = result.replace(new RegExp(`(?<=^|\\s)${escapeRegExp(s)}(?=$|\\s)`, "g"), "");
   }
   return result === text ? text : result.replace(/\s{2,}/g, " ").trim();
+}
+
+/** What the panel shows of a task's text, from the settings that decide it. */
+export interface TextDisplay {
+  showTags: boolean;
+  /** The global filter strings, while it is hidden; see hiddenFilterStrings. */
+  hiddenStrings: string[];
+  /** Tags under `#<tagPrefix>/` are bucket tags, never shown. */
+  tagPrefix: string;
+}
+
+/** A task's text as shown anywhere in the plugin. */
+export function shownText(task: Pick<TaskRecord, "text" | "displayText">, display: TextDisplay): string {
+  const text = task.displayText;
+  const hiddenTags = new Set(display.hiddenStrings.filter((s) => WHOLE_TAG_REGEX.test(s)));
+  const tags = matchesOutside(text, SHOWN_TAG_REGEX, scanOpaqueText(text))
+    .filter((span) => !display.showTags || hiddenTags.has(text.slice(span.start, span.end)));
+  // getTagValue reads a bucket tag wherever it stands, so it is hidden there too.
+  const bucketTag = new RegExp(`#${escapeRegExp(display.tagPrefix)}/${TAG_CHAR}*`, "gi");
+  const bucketTags = matchesOutside(text, bucketTag, scanLinks(text));
+  return hideFilterText(cutSpans(text, [...tags, ...bucketTags]), display.hiddenStrings);
 }
 
 /**
@@ -168,6 +201,12 @@ export function parseFile(filePath: string, content: string, filter?: TaskFilter
     const tags = extractTags(rawRest);
     const inlineField = extractInlineField(rawRest);
     const text = stripMetadata(rawRest, tasksSpans, obsidianSpans);
+    const tagStarts = new Set(scanTags(rawRest).map((span) => span.start));
+    const displayText = stripMetadata(
+      rawRest,
+      tasksSpans.map((span) => withoutTrailingTags(rawRest, span)),
+      obsidianSpans.filter((span) => !tagStarts.has(span.start))
+    );
     const blockRef = rawRest.match(BLOCK_REF_REGEX);
 
     const record: TaskRecord = {
@@ -176,6 +215,7 @@ export function parseFile(filePath: string, content: string, filter?: TaskFilter
       lineNumber: i,
       rawLine: line,
       text,
+      displayText,
       isCompleted,
       completedAt: isCompleted ? fields.completedAt : null,
       dueDate: fields.dueDate,
@@ -268,15 +308,23 @@ const INLINE_FIELD_REGEX = /\[[\w-]+::\s*[^\]]*\]/g;
 const BLOCK_REF_REGEX = /\s+\^([\w-]+)\s*$/;
 const LINK_REGEX = /\[\[[^\]]*\]\]|\[[^\]]*\]\([^)]*\)|https?:\/\/[^\s<>]+/g;
 
-/** Inside a link a `#` starts a heading or a URL fragment, never a tag. */
-function scanTags(text: string): Span[] {
-  const links = [...text.matchAll(LINK_REGEX)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+function scanLinks(text: string): Span[] {
+  return [...text.matchAll(LINK_REGEX)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+}
+
+/** The matches of `regex` that start outside every range in `skip`. */
+function matchesOutside(text: string, regex: RegExp, skip: Span[]): Span[] {
   const spans: Span[] = [];
-  for (const m of text.matchAll(TAG_REGEX)) {
-    if (links.some((link) => m.index >= link.start && m.index < link.end)) continue;
+  for (const m of text.matchAll(regex)) {
+    if (skip.some((range) => m.index >= range.start && m.index < range.end)) continue;
     spans.push({ start: m.index, end: m.index + m[0].length });
   }
   return spans;
+}
+
+/** Inside a link a `#` starts a heading or a URL fragment, never a tag. */
+function scanTags(text: string): Span[] {
+  return matchesOutside(text, TAG_REGEX, scanLinks(text));
 }
 
 /**
@@ -330,6 +378,20 @@ function cutSpans(text: string, spans: Span[]): string {
   return result.replace(/\s{2,}/g, " ").trim();
 }
 
+const TRAILING_TAGS_REGEX = new RegExp(
+  `(?:\\s+(?:${SHOWN_TAG}|${INLINE_FIELD_REGEX.source}|\\^[\\w-]+))+$`
+);
+
+/**
+ * A 🔁 or 🏁 value runs to the next Tasks marker, so its span takes in the tags
+ * written after it. Those belong to the task, and end the span here.
+ */
+function withoutTrailingTags(text: string, span: TokenSpan): TokenSpan {
+  if (span.format !== "emoji" || (span.field !== "recurrence" && span.field !== "onCompletion")) return span;
+  const trailing = text.slice(span.start, span.end).match(TRAILING_TAGS_REGEX);
+  return trailing ? { ...span, end: span.start + trailing.index! } : span;
+}
+
 function stripMetadata(
   text: string,
   tasksSpans: TokenSpan[],
@@ -355,7 +417,7 @@ export function stripWikilinks(text: string): string {
 }
 
 export interface TextSegment {
-  type: "text" | "wikilink" | "mdlink" | "url" | "bold" | "italic" | "strike" | "code" | "highlight";
+  type: "text" | "wikilink" | "mdlink" | "url" | "bold" | "italic" | "strike" | "code" | "highlight" | "tag";
   content: string;
   /** Where a link segment points: a URL when `external`, otherwise link text
    *  for Obsidian to resolve (`Note`, `Note#Heading`, `Folder/Note.md`). */
@@ -396,6 +458,13 @@ function unbalancedClose(url: string): boolean {
   return url.split(")").length > url.split("(").length;
 }
 
+// Order matters: longer/more specific patterns before shorter ones.
+// Group 1: `code`   2: **bold**   3: __bold__   4: ~~strike~~   5: ==highlight==
+// Group 6: *italic*   7: _italic_ (word-boundary)
+// Group 8, 9: [[target|alias]]   Group 10, 11: [label](destination)
+// Group 12: bare URL   13: #tag
+const SEGMENT_REGEX = new RegExp(`${/`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|==(.+?)==|\*(.+?)\*|(?<!\w)_(.+?)_(?!\w)|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|(?<!\[)\[([^\]]+)\]\(([^)]*)\)|(https?:\/\/[^\s<>]+)/.source}|(${SHOWN_TAG})`, "g");
+
 /** Splits text into typed segments for safe DOM rendering without {@html}.
  *  Handles: [[wikilinks]], [md](links), bare URLs, **bold**, __bold__, *italic*,
  *  _italic_, ~~strike~~, ==highlight==, `code`, and strips %%comments%%. */
@@ -403,12 +472,7 @@ export function parseWikilinks(text: string): TextSegment[] {
   const segments: TextSegment[] = [];
   const cleaned = text.replace(/%%.*?%%/g, "");
 
-  // Order matters: longer/more specific patterns before shorter ones.
-  // Group 1: `code`   2: **bold**   3: __bold__   4: ~~strike~~   5: ==highlight==
-  // Group 6: *italic*   7: _italic_ (word-boundary)
-  // Group 8, 9: [[target|alias]]   Group 10, 11: [label](destination)
-  // Group 12: bare URL
-  const regex = /`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|==(.+?)==|\*(.+?)\*|(?<!\w)_(.+?)_(?!\w)|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|(?<!\[)\[([^\]]+)\]\(([^)]*)\)|(https?:\/\/[^\s<>]+)/g;
+  const regex = new RegExp(SEGMENT_REGEX);
 
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -430,6 +494,7 @@ export function parseWikilinks(text: string): TextSegment[] {
       segments.push({ type: "url", content: url, target: url, external: true });
       regex.lastIndex = match.index + url.length;
     }
+    else if (match[13] !== undefined) segments.push({ type: "tag", content: match[13] });
     lastIndex = regex.lastIndex;
   }
   if (lastIndex < cleaned.length) {

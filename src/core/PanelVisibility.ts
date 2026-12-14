@@ -1,6 +1,6 @@
 import type { BucketGroup } from "./BucketManager";
-import { hideFilterText } from "./TaskParser";
-import type { TaskRecord } from "./TaskParser";
+import { shownText } from "./TaskParser";
+import type { TaskRecord, TextDisplay } from "./TaskParser";
 
 /** The completed tasks a bucket shows: ticked this session, and not dismissed or aged out. */
 export function visibleCompleted(group: BucketGroup, untilMidnight: boolean): TaskRecord[] {
@@ -27,7 +27,7 @@ export function countShown(groups: BucketGroup[], untilMidnight: boolean): numbe
 export function searchBuckets(
   groups: BucketGroup[],
   query: string,
-  hiddenStrings: string[],
+  display: TextDisplay,
   untilMidnight: boolean
 ): BucketGroup[] {
   if (query === "") return groups;
@@ -35,7 +35,7 @@ export function searchBuckets(
   return groups
     .map((g) => ({
       ...g,
-      tasks: g.tasks.filter((t) => hideFilterText(t.text, hiddenStrings).toLowerCase().includes(needle)),
+      tasks: g.tasks.filter((t) => shownText(t, display).toLowerCase().includes(needle)),
     }))
     .filter((g) => shownTasks(g, untilMidnight).length > 0);
 }

@@ -265,7 +265,7 @@
       },
       "hideText": {
         "name": "Masquer le filtre global dans le texte des tâches",
-        "description": "Masque le texte du filtre dans le panneau lorsqu'il forme un mot à part. Les étiquettes sont toujours masquées. Les notes ne sont pas modifiées."
+        "description": "Masque le texte du filtre dans le panneau lorsqu'il forme un mot à part. Les notes ne sont pas modifiées."
       }
     },
     "behaviour": {
@@ -319,9 +319,13 @@
         "descriptionOverdue": "l'échéance est passée.",
         "descriptionMisfiled": "échéance plus proche que sa catégorie, ex. due aujourd'hui mais dans {{later}}."
       },
+      "showTags": {
+        "name": "Afficher les étiquettes",
+        "description": "Affiche les étiquettes écrites dans le texte d'une tâche."
+      },
       "openLinks": {
         "name": "Ouvrir les liens depuis le panneau",
-        "description": "Cliquer sur un lien l'ouvre, au lieu de la note de la tâche."
+        "description": "Cliquer sur un lien ou une étiquette l'ouvre, au lieu de la note de la tâche."
       },
       "compactView": {
         "name": "Vue compacte",

@@ -270,7 +270,7 @@
       },
       "hideText": {
         "name": "Noņemt globālo filtru no uzdevuma teksta",
-        "description": "Paslēpj filtra tekstu panelī, ja tas ir atsevišķs vārds. Birkas vienmēr ir paslēptas. Piezīmes netiek mainītas."
+        "description": "Paslēpj filtra tekstu panelī, ja tas ir atsevišķs vārds. Piezīmes netiek mainītas."
       }
     },
     "behaviour": {
@@ -324,9 +324,13 @@
         "descriptionOverdue": "termiņš ir pagājis.",
         "descriptionMisfiled": "termiņš agrāks nekā kategorijai, piem., termiņš šodien, bet grupā {{later}}."
       },
+      "showTags": {
+        "name": "Rādīt birkas",
+        "description": "Rāda uzdevuma tekstā ierakstītās birkas."
+      },
       "openLinks": {
         "name": "Atvērt saites no paneļa",
-        "description": "Noklikšķinot uz saites, tiek atvērta saite, nevis uzdevuma piezīme."
+        "description": "Noklikšķinot uz saites vai birkas, tiek atvērta tā, nevis uzdevuma piezīme."
       },
       "compactView": {
         "name": "Kompakts skats",

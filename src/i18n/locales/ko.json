@@ -265,7 +265,7 @@
       },
       "hideText": {
         "name": "작업 텍스트에서 전역 필터 제거",
-        "description": "필터 텍스트가 별도의 단어로 있을 때 패널에서 숨깁니다. 태그는 항상 숨겨집니다. 노트는 변경되지 않습니다."
+        "description": "필터 텍스트가 별도의 단어로 있을 때 패널에서 숨깁니다. 노트는 변경되지 않습니다."
       }
     },
     "behaviour": {
@@ -319,9 +319,13 @@
         "descriptionOverdue": "는 마감일이 지났음을 뜻합니다.",
         "descriptionMisfiled": "는 카테고리보다 마감일이 빠름을 뜻합니다. 예: 오늘 마감인데 '{{later}}'에 있음."
       },
+      "showTags": {
+        "name": "태그 표시",
+        "description": "작업 텍스트에 적은 태그를 표시합니다."
+      },
       "openLinks": {
         "name": "패널에서 링크 열기",
-        "description": "링크를 클릭하면 작업의 노트가 아닌 링크를 엽니다."
+        "description": "링크나 태그를 클릭하면 작업의 노트가 아닌 해당 링크나 태그를 엽니다."
       },
       "compactView": {
         "name": "컴팩트 보기",

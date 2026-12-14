@@ -32,6 +32,7 @@ function makeTask(overrides: Partial<TaskRecord>): TaskRecord {
     parentId: null,
     childIds: [],
     ...overrides,
+    displayText: overrides.displayText ?? overrides.text ?? "Test task",
   };
 }
 

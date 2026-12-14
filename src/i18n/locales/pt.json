@@ -265,7 +265,7 @@
       },
       "hideText": {
         "name": "Remover o filtro global do texto da tarefa",
-        "description": "Oculta o texto do filtro no painel quando aparece como palavra isolada. As etiquetas ficam sempre ocultas. As notas não são alteradas."
+        "description": "Oculta o texto do filtro no painel quando aparece como palavra isolada. As notas não são alteradas."
       }
     },
     "behaviour": {
@@ -319,9 +319,13 @@
         "descriptionOverdue": "a data de vencimento já passou.",
         "descriptionMisfiled": "vence antes da sua categoria, ex. vence hoje mas está em {{later}}."
       },
+      "showTags": {
+        "name": "Mostrar etiquetas",
+        "description": "Mostra as etiquetas escritas no texto de uma tarefa."
+      },
       "openLinks": {
         "name": "Abrir ligações a partir do painel",
-        "description": "Clicar numa ligação abre-a, não a nota da tarefa."
+        "description": "Clicar numa ligação ou etiqueta abre-a, não a nota da tarefa."
       },
       "compactView": {
         "name": "Vista compacta",

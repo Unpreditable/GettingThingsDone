@@ -275,7 +275,7 @@
       },
       "hideText": {
         "name": "Pašalinti visuotinį filtrą iš užduoties teksto",
-        "description": "Paslepia filtro tekstą skydelyje, kai jis yra atskiras žodis. Žymos visada paslėptos. Užrašai nekeičiami."
+        "description": "Paslepia filtro tekstą skydelyje, kai jis yra atskiras žodis. Užrašai nekeičiami."
       }
     },
     "behaviour": {
@@ -329,9 +329,13 @@
         "descriptionOverdue": "terminas praėjo.",
         "descriptionMisfiled": "terminas ankstesnis nei kategorijos, pvz., terminas šiandien, bet grupėje {{later}}."
       },
+      "showTags": {
+        "name": "Rodyti žymas",
+        "description": "Rodo užduoties tekste įrašytas žymas."
+      },
       "openLinks": {
         "name": "Atidaryti nuorodas iš skydelio",
-        "description": "Spustelėjus nuorodą atidaroma ji, o ne užduoties užrašas."
+        "description": "Spustelėjus nuorodą ar žymą atidaroma ji, o ne užduoties užrašas."
       },
       "compactView": {
         "name": "Kompaktiškas rodinys",

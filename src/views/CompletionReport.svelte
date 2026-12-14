@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { CompletionReport, ReportEntry, ReportRange } from "../core/CompletionReport";
   import { REPORT_RANGES, REPORT_WEEKS, groupByDay } from "../core/CompletionReport";
-  import type { TaskRecord } from "../core/TaskParser";
-  import { stripWikilinks } from "../core/TaskParser";
+  import type { TaskRecord, TextDisplay } from "../core/TaskParser";
+  import { shownText, stripWikilinks } from "../core/TaskParser";
   import { icon } from "./icon";
   import type { ReportOption as Option } from "../settings";
   import { t } from "../i18n/i18n";
@@ -11,6 +11,7 @@
   /** The modal's own header row, which Obsidian lines up with its close button. */
   export let headerEl: HTMLElement;
   export let locale: string;
+  export let textDisplay: TextDisplay;
   export let showGraph: boolean;
   export let showCancelled: boolean;
   export let showFileNames: boolean;
@@ -259,7 +260,7 @@
             on:click={() => onOpenTask(task)}
           >
             <span class="gtd-report-box"></span>
-            <span class="gtd-report-text">{stripWikilinks(task.text)}</span>
+            <span class="gtd-report-text">{stripWikilinks(shownText(task, textDisplay))}</span>
             {#if showFileNames}
               <span class="gtd-report-file">{task.filePath.replace(/\.md$/, "")}</span>
             {/if}

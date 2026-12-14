@@ -1,3 +1,10 @@
+## Unreleased
+
+#### Verbessert
+- Das Panel merkt sich, welche Kategorien du eingeklappt hast, auf jedem Gerät separat.
+- Tags in einer Aufgabe werden jetzt dort angezeigt, wo du sie geschrieben hast, im Panel und überall, wo der Aufgabentext erscheint. Ein Klick auf einen Tag öffnet die Suche danach. Ausschalten unter Einstellungen → Tags anzeigen.
+- Fährst du mit der Maus über eine mit ↖ markierte Unteraufgabe, nennt das Pop-up jetzt die übergeordnete Aufgabe und deren Kategorie.
+
 ## 0.4.0
 
 #### Neu

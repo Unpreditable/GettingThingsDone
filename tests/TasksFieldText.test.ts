@@ -1,9 +1,12 @@
 import { parseFile } from "../src/core/TaskParser";
+import type { TextDisplay } from "../src/core/TaskParser";
 import { formatTasksFields } from "../src/core/TasksFieldText";
 import type { PlacementInfo } from "../src/core/TasksFieldText";
 import type { DueStatus } from "../src/core/DueStatus";
 import type { WaitingInfo } from "../src/core/Waiting";
 import { DEFAULT_BUCKETS } from "../src/settings";
+
+const DISPLAY: TextDisplay = { showTags: true, hiddenStrings: [], tagPrefix: "gtd" };
 
 const onTrack: DueStatus = { kind: "on-track", diffDays: 3 };
 const overdue: DueStatus = { kind: "overdue", diffDays: -2 };
@@ -19,7 +22,7 @@ function rowsFor(
   status: DueStatus | null = null,
   placement: PlacementInfo = UNPLACED
 ) {
-  return formatTasksFields(parseFile("test.md", line)[0], status, placement);
+  return formatTasksFields(parseFile("test.md", line)[0], status, placement, null, DISPLAY);
 }
 
 describe("formatTasksFields", () => {
@@ -140,7 +143,7 @@ describe("formatTasksFields — waiting rows", () => {
   const blocker = (text: string) => parseFile("b.md", `- [ ] ${text} 🆔 x`)[0];
 
   function rowsWaiting(line: string, waiting: WaitingInfo, placement: PlacementInfo = UNPLACED) {
-    return formatTasksFields(parseFile("test.md", line)[0], onTrack, placement, waiting);
+    return formatTasksFields(parseFile("test.md", line)[0], onTrack, placement, waiting, DISPLAY);
   }
 
   it("puts the snail row directly above the start date row", () => {
@@ -172,8 +175,13 @@ describe("formatTasksFields — waiting rows", () => {
   it("hides the global filter text in a blocker's name", () => {
     const task = parseFile("test.md", "- [ ] T")[0];
     const waiting = { ...NOT_WAITING, blockedBy: [blocker("todo Write docs")] };
-    const rows = formatTasksFields(task, onTrack, UNPLACED, waiting, ["todo"]);
+    const rows = formatTasksFields(task, onTrack, UNPLACED, waiting, { ...DISPLAY, hiddenStrings: ["todo"] });
     expect(rows[0].text).toBe("Blocked by: (x) Write docs");
+  });
+
+  it("shows a blocker's tags, but not its bucket tag", () => {
+    const rows = rowsWaiting("- [ ] T", { ...NOT_WAITING, blockedBy: [blocker("Write docs #writing #gtd/today")] });
+    expect(rows[0].text).toBe("Blocked by: (x) Write docs #writing");
   });
 
   it("shows just the id for a blocker with no text", () => {
@@ -188,6 +196,6 @@ describe("formatTasksFields — waiting rows", () => {
 
   it("adds nothing without a waiting state", () => {
     const line = "- [ ] T 🛫 2026-10-20";
-    expect(formatTasksFields(parseFile("test.md", line)[0], null, UNPLACED, null)).toEqual(rowsFor(line));
+    expect(formatTasksFields(parseFile("test.md", line)[0], null, UNPLACED, null, DISPLAY)).toEqual(rowsFor(line));
   });
 });

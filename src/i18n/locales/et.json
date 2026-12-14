@@ -265,7 +265,7 @@
       },
       "hideText": {
         "name": "Eemalda globaalne filter ülesande tekstist",
-        "description": "Peidab filtriteksti paneelil, kui see on eraldi sõna. Sildid on alati peidetud. Märkmeid ei muudeta."
+        "description": "Peidab filtriteksti paneelil, kui see on eraldi sõna. Märkmeid ei muudeta."
       }
     },
     "behaviour": {
@@ -319,9 +319,13 @@
         "descriptionOverdue": "tähtaeg on möödas.",
         "descriptionMisfiled": "tähtaeg on varasem kui kategoorial, nt tähtaeg täna, aga kategoorias {{later}}."
       },
+      "showTags": {
+        "name": "Näita silte",
+        "description": "Näitab ülesande tekstis olevaid silte."
+      },
       "openLinks": {
         "name": "Ava lingid paneelilt",
-        "description": "Lingile klõpsamine avab lingi, mitte ülesande märkme."
+        "description": "Lingile või sildile klõpsamine avab selle, mitte ülesande märkme."
       },
       "compactView": {
         "name": "Kompaktne vaade",

@@ -1,4 +1,5 @@
-import { parseFile, buildTaskHierarchy, getTagValue, setTagValue, getInlineFieldValue, setInlineFieldValue, setSimpleTag, stripWikilinks, parseWikilinks, taskTextColumn, hideFilterText, setTaskDate, clearTaskDate } from "../src/core/TaskParser";
+import { parseFile, buildTaskHierarchy, getTagValue, setTagValue, getInlineFieldValue, setInlineFieldValue, setSimpleTag, stripWikilinks, parseWikilinks, taskTextColumn, hideFilterText, shownText, setTaskDate, clearTaskDate } from "../src/core/TaskParser";
+import type { TextDisplay } from "../src/core/TaskParser";
 
 describe("parseFile", () => {
   it("parses simple unchecked tasks", () => {
@@ -292,7 +293,7 @@ describe("indentLevel and buildTaskHierarchy", () => {
   it("buildTaskHierarchy works across multiple files", () => {
     const t1 = {
       id: "a1", filePath: "a.md", lineNumber: 0, indentLevel: 0,
-      rawLine: "- [ ] A root", text: "A root", isCompleted: false,
+      rawLine: "- [ ] A root", text: "A root", displayText: "A root", isCompleted: false,
       completedAt: null, dueDate: null,
       priority: null, recurrence: null, scheduledDate: null, startDate: null,
       createdDate: null, cancelledDate: null, onCompletion: null, tasksId: null, dependsOn: [], blockId: null,
@@ -301,7 +302,7 @@ describe("indentLevel and buildTaskHierarchy", () => {
     };
     const t2 = {
       id: "a2", filePath: "a.md", lineNumber: 1, indentLevel: 1,
-      rawLine: "  - [ ] A child", text: "A child", isCompleted: false,
+      rawLine: "  - [ ] A child", text: "A child", displayText: "A child", isCompleted: false,
       completedAt: null, dueDate: null,
       priority: null, recurrence: null, scheduledDate: null, startDate: null,
       createdDate: null, cancelledDate: null, onCompletion: null, tasksId: null, dependsOn: [], blockId: null,
@@ -310,7 +311,7 @@ describe("indentLevel and buildTaskHierarchy", () => {
     };
     const t3 = {
       id: "b1", filePath: "b.md", lineNumber: 0, indentLevel: 0,
-      rawLine: "- [ ] B root", text: "B root", isCompleted: false,
+      rawLine: "- [ ] B root", text: "B root", displayText: "B root", isCompleted: false,
       completedAt: null, dueDate: null,
       priority: null, recurrence: null, scheduledDate: null, startDate: null,
       createdDate: null, cancelledDate: null, onCompletion: null, tasksId: null, dependsOn: [], blockId: null,
@@ -376,6 +377,29 @@ describe("parseWikilinks", () => {
   });
   it("returns empty array for empty string", () => {
     expect(parseWikilinks("")).toEqual([]);
+  });
+  it("parses a tag into a tag segment", () => {
+    expect(parseWikilinks("Check #Workflow/review today")).toEqual([
+      { type: "text", content: "Check " },
+      { type: "tag", content: "#Workflow/review" },
+      { type: "text", content: " today" },
+    ]);
+  });
+  it("takes a tag in any alphabet whole", () => {
+    for (const tag of ["#café", "#Büro/oben", "#работа", "#日本", "#2026-plan"]) {
+      expect(parseWikilinks(`Go ${tag}, now`)).toEqual([
+        { type: "text", content: "Go " },
+        { type: "tag", content: tag },
+        { type: "text", content: ", now" },
+      ]);
+    }
+  });
+  it("leaves a number-only #12 and a # inside a word as text", () => {
+    expect(parseWikilinks("Fix #12, then C#sharp")).toEqual([{ type: "text", content: "Fix #12, then C#sharp" }]);
+  });
+  it("leaves a # inside a link to the link", () => {
+    expect(parseWikilinks("[[Note#Heading]]").map((s) => s.type)).toEqual(["wikilink"]);
+    expect(parseWikilinks("https://example.com/#frag").map((s) => s.type)).toEqual(["url"]);
   });
 });
 
@@ -603,6 +627,53 @@ describe("stripMetadata via parseFile", () => {
   });
 });
 
+describe("displayText", () => {
+  const parsed = (line: string) => parseFile("test.md", line)[0];
+
+  it("keeps tags where they are written", () => {
+    expect(parsed("- [ ] Check #Workflow today").displayText).toBe("Check #Workflow today");
+  });
+
+  it("cuts Tasks fields, inline fields and the block ref, but not tags", () => {
+    expect(
+      parsed("- [ ] Buy milk 📅 2026-02-18 ⏫ #shop #gtd/today [horizon:: today] ^abc123").displayText
+    ).toBe("Buy milk #shop #gtd/today");
+  });
+
+  it("leaves the identity text without tags", () => {
+    const task = parsed("- [ ] Check #Workflow today");
+    expect(task.text).toBe("Check today");
+  });
+
+  it("keeps a # inside a link as part of the link", () => {
+    expect(parsed("- [ ] Read [[Note#Heading]] #reading").displayText).toBe("Read [[Note#Heading]] #reading");
+  });
+
+  it("shows a non-English tag whole, and leaves the identity text as saved order keys have it", () => {
+    const task = parsed("- [ ] Meet #café #12");
+    expect(task.text).toBe("Meet é");
+    expect(task.displayText).toBe("Meet #café #12");
+  });
+
+  it("keeps the tags written after a repeat rule or an on-completion action", () => {
+    const shown = (line: string) => parsed(`- [ ] Call ${line}`).displayText;
+    expect(shown("🔁 every week #home")).toBe("Call #home");
+    expect(shown("🏁 delete #home")).toBe("Call #home");
+    expect(shown("🔁 every week #home #работа 📅 2026-01-01")).toBe("Call #home #работа");
+    expect(shown("🔁 every week #home [horizon:: today] #shop ^abc123")).toBe("Call #home #shop");
+  });
+
+  it("leaves the identity text and the rule as they were for a tag after a repeat rule", () => {
+    const task = parsed("- [ ] Call 🔁 every week #home");
+    expect(task.text).toBe("Call");
+    expect(task.recurrence).toBe("every week");
+  });
+
+  it("drops a tag that sits inside a recurrence value, as the value goes", () => {
+    expect(parsed("- [ ] Call 🔁 every #urgent week 📅 2026-01-01 Bob").displayText).toBe("Call Bob");
+  });
+});
+
 describe("TaskRecord Tasks-plugin fields", () => {
   it("populates every new field", () => {
     const line =
@@ -757,6 +828,71 @@ describe("parseFile with a task filter", () => {
       const content = "- [ ] Packing list\n  - [ ] Passport\n- [ ] Trip #task";
       expect(texts(content, withSubtasks(["#task"]))).toEqual(["Trip"]);
     });
+  });
+});
+
+describe("shownText", () => {
+  const task = (line: string) => parseFile("test.md", line)[0];
+  const show: TextDisplay = { showTags: true, hiddenStrings: [], tagPrefix: "gtd" };
+
+  it("shows tags in place", () => {
+    expect(shownText(task("- [ ] Check #Workflow today"), show)).toBe("Check #Workflow today");
+  });
+
+  it("shows today's tag-free text while Show tags is off", () => {
+    expect(shownText(task("- [ ] Check #Workflow today"), { ...show, showTags: false })).toBe("Check today");
+  });
+
+  it("hides every tag under the bucket tag prefix", () => {
+    expect(shownText(task("- [ ] Buy milk #shop #gtd/today #GTD/later"), show)).toBe("Buy milk #shop");
+  });
+
+  it("keeps a tag that only starts like the prefix", () => {
+    expect(shownText(task("- [ ] Plan #gtdx #gtd"), show)).toBe("Plan #gtdx #gtd");
+  });
+
+  it("hides a bucket tag written after a repeat rule, but not the tag before it", () => {
+    expect(shownText(task("- [ ] Call 🔁 every week #home #gtd/today"), show)).toBe("Call #home");
+  });
+
+  it("hides a global filter tag only while the filter is hidden", () => {
+    const line = task("- [ ] Trip #task #travel");
+    expect(shownText(line, { ...show, hiddenStrings: ["#task"] })).toBe("Trip #travel");
+    expect(shownText(line, show)).toBe("Trip #task #travel");
+  });
+
+  it("matches a global filter tag by case, as the filter itself does", () => {
+    expect(shownText(task("- [ ] Trip #task #Task"), { ...show, hiddenStrings: ["#task"] })).toBe("Trip #Task");
+  });
+
+  it("hides non-English tags whole while Show tags is off", () => {
+    const line = task("- [ ] Café #café, #Büro heute #работа");
+    expect(shownText(line, { ...show, showTags: false })).toBe("Café , heute");
+  });
+
+  it("keeps what is not a tag while Show tags is off", () => {
+    const off = { ...show, showTags: false };
+    expect(shownText(task("- [ ] Fix #12 in C#sharp"), off)).toBe("Fix #12 in C#sharp");
+    expect(shownText(task("- [ ] Read [[Note#Heading]] and `a #b`"), off)).toBe("Read [[Note#Heading]] and `a #b`");
+  });
+
+  it("hides a bucket tag whole, whatever its alphabet and whatever stands before it", () => {
+    expect(shownText(task("- [ ] Buy milk #büro/später"), { ...show, tagPrefix: "büro" })).toBe("Buy milk");
+    expect(shownText(task("- [ ] Buy milk,#gtd/today"), show)).toBe("Buy milk,");
+    expect(shownText(task("- [ ] Buy milk,#gtd/today"), { ...show, showTags: false })).toBe("Buy milk,");
+  });
+
+  it("hides a non-English global filter tag, but not a longer tag that starts with it", () => {
+    const hidden = { ...show, hiddenStrings: ["#caf", "#работа"] };
+    expect(shownText(task("- [ ] Trip #café #работа"), hidden)).toBe("Trip #café");
+  });
+
+  it("hides a number-only global filter", () => {
+    expect(shownText(task("- [ ] Trip #12 #travel"), { ...show, hiddenStrings: ["#12"] })).toBe("Trip #travel");
+  });
+
+  it("still hides a global filter that is not a tag", () => {
+    expect(shownText(task("- [ ] TODO Trip #travel"), { ...show, hiddenStrings: ["TODO"] })).toBe("Trip #travel");
   });
 });
 

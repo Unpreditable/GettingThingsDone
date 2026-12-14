@@ -319,6 +319,10 @@
         "descriptionOverdue": "",
         "descriptionMisfiled": ""
       },
+      "showTags": {
+        "name": "",
+        "description": ""
+      },
       "openLinks": {
         "name": "",
         "description": ""

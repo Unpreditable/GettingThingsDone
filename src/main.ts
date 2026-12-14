@@ -719,6 +719,7 @@ class GtdPanelView extends ItemView {
         onToggle: this.handleToggle.bind(this),
         onNavigate: this.handleNavigate.bind(this),
         onOpenLink: this.handleOpenLink.bind(this),
+        onOpenTag: this.handleOpenTag.bind(this),
         canEditTask: () => getTaskEditor(this.app) !== null,
         onEdit: this.handleEdit.bind(this),
         onSetStatus: this.handleSetStatus.bind(this),
@@ -938,6 +939,15 @@ class GtdPanelView extends ItemView {
 
   private handleNavigate(task: TaskRecord) {
     void revealTaskLine(this.app, task);
+  }
+
+  /** Opens Search for the tag, as clicking it in a note does; without Search, the task's note. */
+  private handleOpenTag(task: TaskRecord, tag: string) {
+    const search = (this.app as App & {
+      internalPlugins: { getEnabledPluginById(id: string): { openGlobalSearch(query: string): void } | null };
+    }).internalPlugins.getEnabledPluginById("global-search");
+    if (search) search.openGlobalSearch(`tag:${tag}`);
+    else this.handleNavigate(task);
   }
 
   private handleOpenLink(task: TaskRecord, target: string, external: boolean, newTab: boolean) {

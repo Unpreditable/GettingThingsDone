@@ -1,3 +1,10 @@
+## Unreleased
+
+#### Täiustused
+- Paneel jätab meelde, millised kategooriad oled ahendanud, igas seadmes eraldi.
+- Ülesandesse kirjutatud sildid on nüüd näha seal, kuhu need kirjutasid, nii paneelil kui ka mujal, kus ülesande tekst ilmub. Sildile klõpsamine avab selle otsingu. Välja saab lülitada: Seaded → Näita silte.
+- Kui liigud hiirega ↖-märgiga alamülesandele, näitab hüpikaken nüüd selle ülemülesannet ja ülemülesande kategooriat.
+
 ## 0.4.0
 
 #### Uus

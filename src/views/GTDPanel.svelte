@@ -25,7 +25,7 @@
   import type { DatePicker } from "../integrations/Kalendae";
   import { countShown, searchBuckets, shownTasks, visibleCompleted } from "../core/PanelVisibility";
   import type { BucketConfig, PluginSettings } from "../settings";
-  import { shouldRecommendCatchAll, hiddenFilterStrings, weekStartIndex } from "../settings";
+  import { shouldRecommendCatchAll, textDisplay, weekStartIndex } from "../settings";
   import { TO_REVIEW_ID, autoBucketFor } from "../core/BucketManager";
   import { PANEL_NOTICES, noticeToShow } from "../core/PanelNotices";
   import { dragZone } from "../core/DragZone";
@@ -45,7 +45,7 @@
   let peeking = false;
   $: bucketGroups = peeking ? plan.realGroups : $bucketGroups$;
   $: settings = $settings$;
-  $: hiddenStrings = hiddenFilterStrings(settings);
+  $: display = textDisplay(settings);
   $: celebrationImageUrls = $celebrationImageUrls$;
   $: showLanguageBanner = $languageChangeNotice$;
   $: plan = $plan$;
@@ -75,6 +75,7 @@
   export let onToggle: (task: TaskRecord) => Promise<void>;
   export let onNavigate: (task: TaskRecord) => void;
   export let onOpenLink: (task: TaskRecord, target: string, external: boolean, newTab: boolean) => void;
+  export let onOpenTag: (task: TaskRecord, tag: string) => void;
   /** Asked each time the menu opens, since Tasks can be enabled or disabled while the panel is up. */
   export let canEditTask: () => boolean;
   export let onEdit: (task: TaskRecord) => void;
@@ -212,7 +213,7 @@
   $: untilMidnight = settings.completedVisibilityUntilMidnight;
   $: totalTaskCount = countShown(bucketGroups, untilMidnight);
 
-  $: filteredBucketGroups = searchBuckets(bucketGroups, searchQuery, hiddenStrings, untilMidnight);
+  $: filteredBucketGroups = searchBuckets(bucketGroups, searchQuery, display, untilMidnight);
 
   $: matchedTaskCount = searchQuery === ''
     ? totalTaskCount
@@ -459,7 +460,7 @@
       const title = createFragment((f) =>
         f.createSpan({
           cls: "gtd-menu-title-capped",
-          text: t("panel.contextMenu.goToBlocker", { task: blockerLabel(blocker, hiddenStrings) }),
+          text: t("panel.contextMenu.goToBlocker", { task: blockerLabel(blocker, display) }),
         })
       );
       menu.addItem((item) => item.setTitle(title).setIcon("construction").onClick(() => onNavigate(blocker)));
@@ -917,7 +918,7 @@
         priorityDisplay={settings.priorityDisplay}
         showRecurrenceBadge={settings.showRecurrenceBadge}
         openLinksOnClick={settings.openLinksOnClick}
-        hiddenFilterStrings={hiddenStrings}
+        textDisplay={display}
         showTasksFieldsInPopover={settings.showTasksFieldsInPopover}
         autoPlacedFrom={group.autoPlacedFrom}
         misfiledIn={group.misfiledIn}
@@ -940,6 +941,7 @@
         on:toggle={(e) => handleToggle(e.detail.task)}
         on:navigate={(e) => onNavigate(e.detail.task)}
         on:openLink={(e) => onOpenLink(e.detail.task, e.detail.target, e.detail.external, e.detail.newTab)}
+        on:openTag={(e) => onOpenTag(e.detail.task, e.detail.tag)}
         on:drop={handleDrop}
         on:reorder={handleReorderEvent}
         on:dismiss={(e) => onDismiss([e.detail.task])}

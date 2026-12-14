@@ -2,7 +2,7 @@
   import { onMount, onDestroy, createEventDispatcher } from "svelte";
   import Sortable from "sortablejs";
   import TaskItem from "./TaskItem.svelte";
-  import type { TaskRecord } from "../core/TaskParser";
+  import type { TaskRecord, TextDisplay } from "../core/TaskParser";
   import type { BucketConfig, PriorityDisplay } from "../settings";
   import type { BucketGroup as BucketGroupData } from "../core/BucketManager";
   import { TO_REVIEW_ID } from "../core/BucketManager";
@@ -26,7 +26,7 @@
   export let priorityDisplay: PriorityDisplay = "all";
   export let showRecurrenceBadge: boolean = true;
   export let openLinksOnClick: boolean = true;
-  export let hiddenFilterStrings: string[] = [];
+  export let textDisplay: TextDisplay;
   export let showTasksFieldsInPopover: boolean = true;
   /** Which date field auto-placed each task here, keyed by task id. */
   export let autoPlacedFrom: Record<string, "due" | "scheduled"> = {};
@@ -58,6 +58,7 @@
     toggle: { task: TaskRecord };
     navigate: { task: TaskRecord };
     openLink: { task: TaskRecord; target: string; external: boolean; newTab: boolean };
+    openTag: { task: TaskRecord; tag: string };
     drop: {
       taskId: string;
       sourceBucketId: string;
@@ -386,7 +387,7 @@
           {priorityDisplay}
           {showRecurrenceBadge}
           {openLinksOnClick}
-          {hiddenFilterStrings}
+          {textDisplay}
           {showTasksFieldsInPopover}
           autoPlacedFrom={task.isCompleted ? null : autoPlacedFrom[task.id] ?? null}
           misfiledIn={misfiledIn[task.id] ?? null}
@@ -406,6 +407,7 @@
           on:toggle={(e) => dispatch("toggle", e.detail)}
           on:navigate={(e) => dispatch("navigate", e.detail)}
           on:openLink={(e) => dispatch("openLink", e.detail)}
+          on:openTag={(e) => dispatch("openTag", e.detail)}
           on:dismiss={(e) => dispatch("dismiss", e.detail)}
         />
       {/each}

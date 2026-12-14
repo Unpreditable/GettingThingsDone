@@ -133,13 +133,13 @@
   "task": {
     "autoPlacedMarker_comment": "Tooltip on the small marker beside whichever date is currently deciding a task's bucket. Only one date row per task carries it.",
     "autoPlacedMarker": "This date sets the bucket",
-    "subtaskTooltip_comment": "Tooltip on the indentation badge shown on tasks that are nested under a parent task in the source markdown.",
+    "subtaskTooltip_comment": "Line in the hover popover of a row with the ↖ badge, used when the parent task itself can't be found.",
     "subtaskTooltip": "Subtask",
-    "subtaskOf_comment": "Tooltip on the ↖ badge shown when a task's parent task is not among the rows on screen. {{text}} = the parent task's text. Used when the parent is in this same bucket but currently hidden and not completed (e.g. filtered out by a search).",
+    "subtaskOf_comment": "Line in the hover popover of a row with the ↖ badge, which marks a task whose parent task is not among the rows on screen. {{text}} = the parent task's text. Used when the parent is in this same bucket but currently hidden and not completed (e.g. filtered out by a search).",
     "subtaskOf": "Subtask of: {{text}}",
-    "subtaskOfInBucket_comment": "Same badge as subtaskOf, for a parent that lives in a different bucket. {{bucket}} = that bucket's emoji and display name, e.g. '📌 This Week'. Each variant is a whole sentence because the parenthetical cannot be translated apart from what it qualifies.",
+    "subtaskOfInBucket_comment": "Same line as subtaskOf, for a parent that lives in a different bucket. {{bucket}} = that bucket's emoji and display name, e.g. '📌 This Week'. Each variant is a whole sentence because the parenthetical cannot be translated apart from what it qualifies.",
     "subtaskOfInBucket": "Subtask of: {{text}} (in {{bucket}})",
-    "subtaskOfCompleted_comment": "Same badge as subtaskOf, for a parent that is in this bucket but has been completed and is no longer listed.",
+    "subtaskOfCompleted_comment": "Same line as subtaskOf, for a parent that is in this bucket but has been completed and is no longer listed.",
     "subtaskOfCompleted": "Subtask of: {{text}} (completed)",
     "activeSubtasks_comment": "Tooltip on the subtask count badge shown on parent tasks. i18next plural forms: _one for exactly 1, _other for all other counts. {{count}} is injected automatically by i18next.",
     "activeSubtasks_one": "{{count}} active subtask",
@@ -420,9 +420,9 @@
         "description": "A subtask under a task that matches the filter is a task too, even if it doesn't contain the filter text itself."
       },
       "hideText": {
-        "_comment": "Toggle. Display only: the note file is never edited. 'Separate word' means surrounded by spaces or the ends of the line, so the text inside a longer word or a nested tag stays. Tags never show in the panel regardless of this toggle, which is what the second sentence says.",
+        "_comment": "Toggle. Display only: the note file is never edited. 'Separate word' means surrounded by spaces or the ends of the line, so the text inside a longer word or a nested tag stays.",
         "name": "Remove global filter from task text",
-        "description": "Hides the filter text in the panel where it stands as a separate word. Tags are always hidden. Your notes are not changed."
+        "description": "Hides the filter text in the panel where it stands as a separate word. Your notes are not changed."
       }
     },
     "behaviour": {
@@ -501,10 +501,15 @@
         "descriptionMisfiled_comment": "Follows the amber misfiled icon on its own line: the task sits in a bucket later than its due date. {{later}} is a bucket display name injected by the plugin (This week).",
         "descriptionMisfiled": "due sooner than its bucket, e.g. due today but in {{later}}."
       },
+      "showTags": {
+        "_comment": "Toggle for tags (#tag) the user wrote in a task's text. On: they show where they are written, in the panel and wherever else the plugin shows a task's text. Off: they are left out, as before. The plugin's own bucket tags never show either way.",
+        "name": "Show tags",
+        "description": "Show the tags written in a task's text."
+      },
       "openLinks": {
-        "_comment": "Toggle for links inside a task's text in the sidebar panel (web links, and links to other notes). On: clicking such a link opens it. Off: the click does what a click anywhere else on the task does, which is open the task's note at that task. 'The panel' is the plugin's sidebar, named so the setting is not read as being about links in the user's notes.",
+        "_comment": "Toggle for links and tags inside a task's text in the sidebar panel (web links, links to other notes, and #tags). On: clicking a link opens it, and clicking a tag opens Obsidian's search for that tag. Off: the click does what a click anywhere else on the task does, which is open the task's note at that task. 'The panel' is the plugin's sidebar, named so the setting is not read as being about links in the user's notes.",
         "name": "Open links from the panel",
-        "description": "Clicking a link opens it, not the task's note."
+        "description": "Clicking a link or tag opens it, not the task's note."
       },
       "compactView": {
         "name": "Compact view",

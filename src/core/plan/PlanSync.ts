@@ -1,9 +1,10 @@
 import { applyTaskDiff, pairFileTasks, renameFileInState } from "../OrderMigration";
 import type { TaskDiff } from "../OrderMigration";
+import { shownText } from "../TaskParser";
 import type { TaskRecord } from "../TaskParser";
 import { computeOrderKeys, entryId } from "../TaskOrder";
 import type { OrderEntry } from "../TaskOrder";
-import { activeOrderKeyScheme } from "../../settings";
+import { activeOrderKeyScheme, textDisplay } from "../../settings";
 import type { PluginSettings } from "../../settings";
 import { readPlanFields } from "./PlanFields";
 import type { PlanFields } from "./PlanFields";
@@ -92,7 +93,7 @@ export function syncFileChange(
     const key = oldKeys.get(task.id)?.key;
     const id = key === undefined ? undefined : idOf(key);
     if (id && id in plan.current.changes) {
-      drops.push({ entryId: id, hash: hashOf(id), text: task.text, change: plan.current.changes[id] });
+      drops.push({ entryId: id, hash: hashOf(id), text: shownText(task, textDisplay(settings)), change: plan.current.changes[id] });
     }
   }
   let next = dropChanges(plan, drops);
@@ -123,7 +124,7 @@ export function syncFileChange(
     const now = readPlanFields(pair.to.rawLine, settings);
     const open = (field: Conflict["field"]) => {
       if (conflicts.some((c) => c.entryId === id && c.field === field)) return;
-      conflicts.push({ entryId: id, field, text: pair.to.text, file: filePath });
+      conflicts.push({ entryId: id, field, text: shownText(pair.to, textDisplay(settings)), file: filePath });
     };
     const remaining = withoutFields(change, now);
     if ("bucket" in change && was.bucket !== now.bucket && remaining && "bucket" in remaining) open("bucket");

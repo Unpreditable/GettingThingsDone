@@ -28,6 +28,7 @@ function makeTask(o: Partial<TaskRecord>): TaskRecord {
     parentId: null,
     childIds: [],
     ...o,
+    displayText: o.displayText ?? o.text ?? "Test task",
   };
 }
 

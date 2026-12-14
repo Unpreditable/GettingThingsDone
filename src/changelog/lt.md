@@ -1,3 +1,10 @@
+## Unreleased
+
+#### Patobulinimai
+- Skydelis prisimena, kurias kategorijas sutraukėte, kiekviename įrenginyje atskirai.
+- Užduotyje įrašytos žymos dabar rodomos ten, kur jas parašėte: skydelyje ir visur, kur matomas užduoties tekstas. Spustelėjus žymą atidaroma jos paieška. Išjungti galite: Nustatymai → Rodyti žymas.
+- Užvedus pelę ant ↖ pažymėtos použduoties, iššokančiame lange dabar nurodoma jos pagrindinė užduotis ir šios kategorija.
+
 ## 0.4.0
 
 #### Nauja

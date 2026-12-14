@@ -1,5 +1,5 @@
 import type { OrderEntry, OrderKeyScheme } from "./core/TaskOrder";
-import type { TaskFilter } from "./core/TaskParser";
+import type { TaskFilter, TextDisplay } from "./core/TaskParser";
 import { DATAVIEW_KEYS } from "./integrations/TasksPluginParser";
 
 export type DateRangeRule =
@@ -177,7 +177,9 @@ export interface PluginSettings {
   lastNoticeSeen: string;
   /** The plan mode intro was answered with "Don't show this again". */
   planIntroSeen: boolean;
-  /** A click on a link in a task row opens the link; off, it reveals the task like any other click. */
+  /** Show the tags written in a task's text; bucket tags never show. */
+  showTags: boolean;
+  /** A click on a link or tag in a task row opens it; off, it reveals the task like any other click. */
   openLinksOnClick: boolean;
   /** Reduce padding on headers and task rows for a more compact layout. */
   compactView: boolean;
@@ -300,6 +302,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   weekStartNoticeSeen: false,
   lastNoticeSeen: "",
   planIntroSeen: false,
+  showTags: true,
   openLinksOnClick: true,
   compactView: false,
   priorityDisplay: "all",
@@ -365,6 +368,13 @@ export function hiddenFilterStrings(
   settings: Pick<PluginSettings, "taskFilters" | "taskFilterHideText">
 ): string[] {
   return settings.taskFilterHideText ? settings.taskFilters : [];
+}
+
+/** What the panel shows of a task's text under these settings. */
+export function textDisplay(
+  settings: Pick<PluginSettings, "showTags" | "tagPrefix" | "taskFilters" | "taskFilterHideText">
+): TextDisplay {
+  return { showTags: settings.showTags, hiddenStrings: hiddenFilterStrings(settings), tagPrefix: settings.tagPrefix };
 }
 
 /** Trims each filter string and drops blanks, duplicates and non-strings. */

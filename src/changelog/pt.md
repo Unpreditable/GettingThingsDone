@@ -1,3 +1,10 @@
+## Unreleased
+
+#### Melhorias
+- O painel lembra-se das categorias que recolheu, separadamente em cada dispositivo.
+- As etiquetas escritas numa tarefa aparecem agora onde as escreveu, no painel e em todos os locais onde o texto da tarefa é mostrado. Clicar numa etiqueta abre a pesquisa por ela. Desative-as em Definições → Mostrar etiquetas.
+- Ao passar o rato sobre uma subtarefa marcada com ↖, a janela pop-up indica agora a tarefa principal e a categoria desta.
+
 ## 0.4.0
 
 #### Novidades

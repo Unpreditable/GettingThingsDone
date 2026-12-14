@@ -511,6 +511,11 @@ export class GtdSettingsTab extends PluginSettingTab {
             control: { type: "toggle", key: "staleIndicatorEnabled" },
           },
           {
+            name: t("settings.behaviour.showTags.name"),
+            desc: t("settings.behaviour.showTags.description"),
+            control: { type: "toggle", key: "showTags" },
+          },
+          {
             name: t("settings.behaviour.openLinks.name"),
             desc: t("settings.behaviour.openLinks.description"),
             control: { type: "toggle", key: "openLinksOnClick" },
@@ -1113,6 +1118,16 @@ export class GtdSettingsTab extends PluginSettingTab {
         tog.setValue(this.plugin.settings.staleIndicatorEnabled);
         tog.onChange(async (val) => {
           await this.setControlValue("staleIndicatorEnabled", val);
+        });
+      });
+
+    new Setting(containerEl)
+      .setName(t("settings.behaviour.showTags.name"))
+      .setDesc(t("settings.behaviour.showTags.description"))
+      .addToggle((tog) => {
+        tog.setValue(this.plugin.settings.showTags);
+        tog.onChange(async (val) => {
+          await this.setControlValue("showTags", val);
         });
       });
 

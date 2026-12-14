@@ -1,6 +1,8 @@
 import { countShown, searchBuckets, shownTasks, visibleCompleted } from "../src/core/PanelVisibility";
 import type { BucketGroup } from "../src/core/BucketManager";
-import type { TaskRecord } from "../src/core/TaskParser";
+import type { TaskRecord, TextDisplay } from "../src/core/TaskParser";
+
+const DISPLAY: TextDisplay = { showTags: true, hiddenStrings: [], tagPrefix: "gtd" };
 
 function makeTask(id: string, text: string, isCompleted = false): TaskRecord {
   return {
@@ -24,6 +26,7 @@ function makeTask(id: string, text: string, isCompleted = false): TaskRecord {
     blockId: null,
     tags: [],
     inlineField: null,
+    displayText: text,
     indentLevel: 0,
     parentId: null,
     childIds: [],
@@ -83,30 +86,36 @@ describe("searchBuckets", () => {
 
   it("returns the buckets untouched for an empty search", () => {
     const groups = [today, someday];
-    expect(searchBuckets(groups, "", [], true)).toBe(groups);
+    expect(searchBuckets(groups, "", DISPLAY, true)).toBe(groups);
   });
 
   it("keeps the matching tasks of each bucket, ignoring case", () => {
-    const result = searchBuckets([today, someday], "CELLO", [], true);
+    const result = searchBuckets([today, someday], "CELLO", DISPLAY, true);
     expect(result.map((g) => g.bucketId)).toEqual(["someday"]);
     expect(result[0].tasks.map((t) => t.id)).toEqual(["cello"]);
   });
 
   it("drops a bucket whose only matches are completed tasks the panel hides", () => {
-    expect(searchBuckets([today, someday], "done", [], true)).toEqual([]);
+    expect(searchBuckets([today, someday], "done", DISPLAY, true)).toEqual([]);
   });
 
   it("drops a bucket whose only matches are completed, when completed tasks are not shown", () => {
-    expect(searchBuckets([today, someday], "rent", [], false)).toEqual([]);
+    expect(searchBuckets([today, someday], "rent", DISPLAY, false)).toEqual([]);
   });
 
   it("keeps a bucket for a completed match still on screen", () => {
-    const result = searchBuckets([today, someday], "rent", [], true);
+    const result = searchBuckets([today, someday], "rent", DISPLAY, true);
     expect(result.map((g) => g.bucketId)).toEqual(["today"]);
   });
 
   it("does not match the text the global filter hides", () => {
     const tagged = makeGroup("today", [makeTask("t", "Buy milk TODO")]);
-    expect(searchBuckets([tagged], "todo", ["TODO"], true)).toEqual([]);
+    expect(searchBuckets([tagged], "todo", { ...DISPLAY, hiddenStrings: ["TODO"] }, true)).toEqual([]);
+  });
+
+  it("matches a task's tags only while they are shown", () => {
+    const group = makeGroup("today", [{ ...makeTask("t", "Check today"), displayText: "Check #Workflow today" }]);
+    expect(searchBuckets([group], "workflow", DISPLAY, true).map((g) => g.bucketId)).toEqual(["today"]);
+    expect(searchBuckets([group], "workflow", { ...DISPLAY, showTags: false }, true)).toEqual([]);
   });
 });

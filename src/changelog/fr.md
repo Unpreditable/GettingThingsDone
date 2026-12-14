@@ -1,3 +1,10 @@
+## Unreleased
+
+#### Améliorations
+- Le panneau se souvient des catégories que vous avez repliées, séparément sur chaque appareil.
+- Les étiquettes écrites dans une tâche s'affichent désormais là où vous les avez écrites, dans le panneau et partout où le texte de la tâche apparaît. Cliquer sur une étiquette ouvre la recherche correspondante. Désactivez-les dans Paramètres → Afficher les étiquettes.
+- Au survol d'une sous-tâche marquée ↖, l'infobulle indique désormais sa tâche parente et la catégorie de celle-ci.
+
 ## 0.4.0
 
 #### Nouveautés

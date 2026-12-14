@@ -38,6 +38,7 @@ function done(date: Date | null, overrides: Partial<TaskRecord> = {}): TaskRecor
     parentId: null,
     childIds: [],
     ...overrides,
+    displayText: overrides.displayText ?? overrides.text ?? "Task",
   };
 }
 

@@ -265,7 +265,7 @@
       },
       "hideText": {
         "name": "从任务文本中移除全局筛选器",
-        "description": "当筛选文本作为独立的词出现时，在面板中将其隐藏。标签始终隐藏。笔记不会被修改。"
+        "description": "当筛选文本作为独立的词出现时，在面板中将其隐藏。笔记不会被修改。"
       }
     },
     "behaviour": {
@@ -319,9 +319,13 @@
         "descriptionOverdue": "已过到期日。",
         "descriptionMisfiled": "到期早于所在分类，例如今天到期却在「{{later}}」中。"
       },
+      "showTags": {
+        "name": "显示标签",
+        "description": "显示任务文本中的标签。"
+      },
       "openLinks": {
         "name": "从面板打开链接",
-        "description": "点击链接会打开链接，而不是任务所在的笔记。"
+        "description": "点击链接或标签会打开相应内容，而不是任务所在的笔记。"
       },
       "compactView": {
         "name": "紧凑视图",

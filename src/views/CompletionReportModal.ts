@@ -3,6 +3,7 @@ import { mount, unmount } from "svelte";
 import type GtdTasksPlugin from "../main";
 import { buildCompletionReport } from "../core/CompletionReport";
 import type { TaskRecord } from "../core/TaskParser";
+import { textDisplay } from "../settings";
 import type { ReportOption } from "../settings";
 import { i18next } from "../i18n/i18n";
 import CompletionReport from "./CompletionReport.svelte";
@@ -30,6 +31,7 @@ export class CompletionReportModal extends Modal {
         // Obsidian's typings leave out the modal's headerEl, the title's parent.
         headerEl: this.titleEl.parentElement ?? this.contentEl,
         locale: i18next.language,
+        textDisplay: textDisplay(settings),
         showGraph: settings.reportShowGraph,
         showCancelled: settings.reportShowCancelled,
         showFileNames: settings.reportShowFileNames,

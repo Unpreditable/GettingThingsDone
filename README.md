@@ -192,9 +192,13 @@ When enabled, two badges call out tasks that need attention:
 
 Neither badge appears on a completed task. Only a `📅` due date makes a task overdue. A `⏳` scheduled date that has passed doesn't. Both can apply at once. The row shows the overdue badge, the more urgent of the two, and hovering the task spells out both reasons along with the bucket the misfiled badge points at.
 
+### Show tags
+
+On by default. Shows the tags you wrote in a task, except the plugin's own bucket tags.
+
 ### Open links from the panel
 
-On by default. Allows clicking links as if from your note.
+On by default. Allows clicking links and tags as if from your note.
 
 ### Compact view
 

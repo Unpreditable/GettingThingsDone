@@ -1,10 +1,10 @@
 import { Notice, TFile } from "obsidian";
 import { writable, type Writable } from "svelte/store";
 
-import { activeOrderKeyScheme, getTaskFilter } from "./settings";
+import { activeOrderKeyScheme, getTaskFilter, textDisplay } from "./settings";
 import { groupTasksIntoBuckets, TO_REVIEW_ID } from "./core/BucketManager";
 import type { BucketGroup } from "./core/BucketManager";
-import { parseFile } from "./core/TaskParser";
+import { parseFile, shownText } from "./core/TaskParser";
 import type { TaskRecord } from "./core/TaskParser";
 import { computeOrderKeys, entryId, mapToOrderEntries } from "./core/TaskOrder";
 import type { OrderEntry } from "./core/TaskOrder";
@@ -178,9 +178,10 @@ export class PlanSession {
       return { panel: groups, real: groups };
     }
     const { planned, realGroups, orderKeys } = groupPlanned(real, this.plan.current, this.settings);
+    const display = textDisplay(this.settings);
     this.texts = new Map(real.flatMap((task) => {
       const entry = orderKeys.get(task.id);
-      return entry ? [[entryId(entry), task.text] as [string, string]] : [];
+      return entry ? [[entryId(entry), shownText(task, display)] as [string, string]] : [];
     }));
     this.publish(realGroups, { planned, real, orderKeys });
     return { panel: planned, real: realGroups };

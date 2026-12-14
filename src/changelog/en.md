@@ -2,6 +2,8 @@
 
 #### Improvements
 - The panel remembers which buckets you collapsed, separately on each device.
+- Tags written in a task now show where you wrote them, in the panel and wherever task text appears. Clicking one opens Search for it. Turn them off in Settings → Show tags.
+- Hovering a subtask marked ↖ now names its parent task in the popover, along with the parent's bucket.
 
 ## 0.4.0
 

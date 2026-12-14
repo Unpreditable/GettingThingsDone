@@ -265,7 +265,7 @@
       },
       "hideText": {
         "name": "Eliminar el filtro global del texto de la tarea",
-        "description": "Oculta el texto del filtro en el panel cuando aparece como palabra independiente. Las etiquetas siempre se ocultan. Las notas no se modifican."
+        "description": "Oculta el texto del filtro en el panel cuando aparece como palabra independiente. Las notas no se modifican."
       }
     },
     "behaviour": {
@@ -319,9 +319,13 @@
         "descriptionOverdue": "la fecha de vencimiento ya pasó.",
         "descriptionMisfiled": "vence antes que su categoría, p. ej. vence hoy pero está en {{later}}."
       },
+      "showTags": {
+        "name": "Mostrar etiquetas",
+        "description": "Muestra las etiquetas escritas en el texto de una tarea."
+      },
       "openLinks": {
         "name": "Abrir enlaces desde el panel",
-        "description": "Al hacer clic en un enlace se abre el enlace, no la nota de la tarea."
+        "description": "Al hacer clic en un enlace o una etiqueta se abre, en lugar de la nota de la tarea."
       },
       "compactView": {
         "name": "Vista compacta",

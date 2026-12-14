@@ -1,7 +1,8 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
   import type { TaskRecord, TaskPriority, TextSegment } from "../core/TaskParser";
-  import { stripWikilinks, parseWikilinks, statusSymbol, hideFilterText } from "../core/TaskParser";
+  import { stripWikilinks, parseWikilinks, statusSymbol, shownText as textShown } from "../core/TaskParser";
+  import type { TextDisplay } from "../core/TaskParser";
   import type { BucketConfig, PriorityDisplay } from "../settings";
   import type { BucketGroup as BucketGroupData } from "../core/BucketManager";
   import type { DueStatus } from "../core/DueStatus";
@@ -33,8 +34,8 @@
   export let pinnedIn: BucketConfig | null = null;
   /** Why this task can't be done yet, or null when nothing holds it back. */
   export let waiting: WaitingInfo | null = null;
-  /** Global-filter strings to cut from the text shown; empty while hiding is off. */
-  export let hiddenFilterStrings: string[] = [];
+  /** Which tags and filter strings the text shown leaves out. */
+  export let textDisplay: TextDisplay;
   /** Where on the row a drag starts; a handle zone draws the grip or bar. */
   export let zone: DragZone = { kind: "row" };
   /** Peek and Apply: the row can be looked at and opened, not changed. */
@@ -50,7 +51,7 @@
   // A left handle takes the row's first 32px, so the checkbox starts after it.
   $: leftPad = 12 + (handle?.side === "left" ? 24 : 0);
 
-  $: shownText = hideFilterText(task.text, hiddenFilterStrings);
+  $: shownText = textShown(task, textDisplay);
 
   // Both can be true at once. The row has space for one signal, so the more
   // serious wins; the popover below carries both.
@@ -59,7 +60,7 @@
   // The row glyphs obey their settings; the popover always tells the truth,
   // so it is gated only by its own toggle.
   $: fieldRows = showTasksFieldsInPopover
-    ? formatTasksFields(task, dueStatus, { autoPlacedFrom, pinnedIn, misfiledIn }, waiting, hiddenFilterStrings)
+    ? formatTasksFields(task, dueStatus, { autoPlacedFrom, pinnedIn, misfiledIn }, waiting, textDisplay)
     : [];
   // Unlike the due flags, not behind showDueFlags: the badge says why the row
   // is dimmed. Blocked wins, since a start date passes by itself and a blocker doesn't.
@@ -92,6 +93,7 @@
     toggle: { task: TaskRecord };
     navigate: { task: TaskRecord };
     openLink: { task: TaskRecord; target: string; external: boolean; newTab: boolean };
+    openTag: { task: TaskRecord; tag: string };
     dismiss: { task: TaskRecord };
   }>();
 
@@ -115,9 +117,9 @@
   })();
   // Each case is a whole sentence of its own rather than a stem plus a clause:
   // the parenthetical cannot be translated apart from what it qualifies.
-  $: parentTooltip = (() => {
+  $: parentLine = (() => {
     if (!parentTask) return null;
-    const text = hideFilterText(parentTask.text, hiddenFilterStrings);
+    const text = stripWikilinks(textShown(parentTask, textDisplay));
     if (parentBucketId !== currentBucketId && parentBucketName) {
       return t("task.subtaskOfInBucket", { text, bucket: parentBucketName });
     }
@@ -213,6 +215,11 @@
     });
   }
 
+  function onTagClick(e: MouseEvent, tag: string) {
+    e.stopPropagation();
+    dispatch("openTag", { task, tag });
+  }
+
   function onMoveClick(e: MouseEvent, bucketId: string | null) {
     e.stopPropagation();
     dispatch("move", { task, targetBucketId: bucketId });
@@ -286,7 +293,7 @@
   {/if}
 
   {#if showParentArrow}
-    <span class="gtd-parent-badge" aria-label={parentTooltip ?? t("task.subtaskTooltip")}>↖</span>
+    <span class="gtd-parent-badge">↖</span>
   {/if}
 
   <!-- svelte-ignore a11y-click-events-have-key-events -->
@@ -296,7 +303,11 @@
   >
     {#if shownText}
       {#each parseWikilinks(shownText) as seg}
-        {#if openLinksOnClick && seg.target !== undefined}<!-- svelte-ignore a11y-no-static-element-interactions --><span
+        {#if seg.type === "tag"}{#if openLinksOnClick}<!-- svelte-ignore a11y-no-static-element-interactions a11y-missing-attribute --><a
+            class="tag is-clickable"
+            on:click={(e) => onTagClick(e, seg.content)}>{seg.content}</a
+          >{:else}<!-- svelte-ignore a11y-missing-attribute --><a class="tag">{seg.content}</a>{/if}
+        {:else if openLinksOnClick && seg.target !== undefined}<!-- svelte-ignore a11y-no-static-element-interactions --><span
             class="gtd-md-link is-clickable"
             on:click={(e) => onLinkClick(e, seg)}>{seg.content}</span
         >{:else if seg.type === "mdlink"}<span class="gtd-md-link">{seg.content}</span
@@ -336,6 +347,10 @@
             </div>
           {/each}
         </div>
+        <hr class="gtd-tooltip-divider" />
+      {/if}
+      {#if showParentArrow}
+        <div class="gtd-tooltip-parent">{parentLine ?? t("task.subtaskTooltip")}</div>
         <hr class="gtd-tooltip-divider" />
       {/if}
       {#if fieldRows.length > 0}
@@ -529,7 +544,8 @@
     white-space: normal;
   }
 
-  .gtd-tooltip-text {
+  .gtd-tooltip-text,
+  .gtd-tooltip-parent {
     color: var(--text-normal);
   }
 

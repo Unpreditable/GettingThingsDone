@@ -259,6 +259,63 @@ describe("The panel", () => {
     expect(await tasksIn("to-review")).toEqual([]);
   });
 
+  it("shows a task's tags where they are written, but not its bucket tag", async () => {
+    await obsidianPage.write("Tagged.md", "- [ ] Check #Workflow today #gtd/today\n");
+    await browser.waitUntil(async () => (await tasksIn("today")).includes("Check #Workflow today"), {
+      timeoutMsg: "the tagged task never showed with its tag",
+    });
+    const row = await rowOf("Check #Workflow today");
+    expect(await $(`${row} a.tag`).getText()).toBe("#Workflow");
+  });
+
+  it("opens Search for a tag clicked in the panel", async () => {
+    await obsidianPage.write("Tagged.md", "- [ ] Check #Workflow today #gtd/today\n");
+    await browser.waitUntil(async () => (await tasksIn("today")).includes("Check #Workflow today"));
+    const row = await rowOf("Check #Workflow today");
+    await $(`${row} a.tag`).click();
+    await browser.waitUntil(
+      () =>
+        browser.execute(
+          () => document.querySelector<HTMLInputElement>('.workspace-leaf-content[data-type="search"] input')?.value,
+        ).then((query) => query === "tag:#Workflow"),
+      { timeoutMsg: "Search never opened on the tag" },
+    );
+  });
+
+  it("opens the task's note for a tag clicked while Open links is off", async () => {
+    await setPluginSettings(GTD, { openLinksOnClick: false });
+    await obsidianPage.write("Tagged.md", "- [ ] Check #Workflow today #gtd/today\n");
+    await browser.waitUntil(async () => (await tasksIn("today")).includes("Check #Workflow today"));
+    const row = await rowOf("Check #Workflow today");
+    await $(`${row} a.tag`).click();
+    await browser.waitUntil(async () => (await activeEditor()).file === "Tagged.md", {
+      timeoutMsg: "Tagged.md never opened",
+    });
+  });
+
+  it("leaves tags out while Show tags is off", async () => {
+    await setPluginSettings(GTD, { showTags: false });
+    await obsidianPage.write("Tagged.md", "- [ ] Check #Workflow today #gtd/today\n");
+    await browser.waitUntil(async () => (await tasksIn("today")).includes("Check today"), {
+      timeoutMsg: "the tagged task never showed without its tag",
+    });
+  });
+
+  it("names the parent in the popover of a subtask shown in another bucket", async () => {
+    await obsidianPage.write("Tagged.md", "- [ ] Write the report #writing #gtd/this-week\n\t- [ ] Collect #data #gtd/today\n");
+    await browser.waitUntil(async () => (await tasksIn("today")).includes("Collect #data"), {
+      timeoutMsg: "the subtask never showed under Today",
+    });
+    const row = await rowOf("Collect #data");
+    expect(await $(`${row} .gtd-parent-badge`).getAttribute("aria-label")).toBe(null);
+    await browser.execute((row) => {
+      document.querySelector(row)?.dispatchEvent(new MouseEvent("mouseenter"));
+    }, row);
+    const parent = `${row} .gtd-tooltip .gtd-tooltip-parent`;
+    await $(parent).waitForExist({ timeoutMsg: "the popover never named the parent" });
+    expect((await $(parent).getText()).trim()).toMatch(/^Subtask of: Write the report #writing \(in .*This Week\)$/);
+  });
+
   it("keeps a collapsed bucket collapsed after the plugin reloads", async () => {
     const header = `.gtd-bucket[data-bucket-id="someday"] .gtd-bucket-header`;
     await $(header).click();

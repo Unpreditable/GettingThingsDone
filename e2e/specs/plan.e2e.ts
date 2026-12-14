@@ -272,6 +272,17 @@ describe("Plan mode", () => {
     expect(await obsidianPage.read(NOTE)).toBe("- [ ] One #gtd/next-week\n- [ ] Two #gtd/someday\n- [ ] Three #gtd/today\n");
   });
 
+  it("names the conflicting task with its tags, but not its bucket tag", async () => {
+    await writeNote("- [ ] Plan the trip #travel #gtd/someday\n", "Plan the trip #travel");
+    await enterPlanMode();
+    await move(NOTE, 0, "today");
+    await waitForApplyText("Apply 1 change");
+    await obsidianPage.write(NOTE, "- [ ] Plan the trip #travel #gtd/this-week\n");
+    await $(".gtd-plan-conflicts").waitForDisplayed({ timeoutMsg: "the conflict banner never showed" });
+    expect((await $(".gtd-plan-conflicts .gtd-language-banner-message").getText()).trim())
+      .toBe('"Plan the trip #travel" moved to This Week in its note. Your plan has it in Today.');
+  });
+
   it("names a later dropped change in a new notice once the first was closed", async () => {
     const notices = () => browser.execute(() => Array.from(document.querySelectorAll(".notice"), (el) => el.textContent ?? "")
       .filter((text) => text.includes("lost their planned changes")));

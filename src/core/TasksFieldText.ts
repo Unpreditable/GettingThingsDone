@@ -1,6 +1,6 @@
 import { t } from "../i18n/i18n";
-import type { TaskRecord, TaskPriority } from "./TaskParser";
-import { stripWikilinks, hideFilterText } from "./TaskParser";
+import type { TaskRecord, TaskPriority, TextDisplay } from "./TaskParser";
+import { stripWikilinks, shownText } from "./TaskParser";
 import type { WaitingInfo } from "./Waiting";
 import type { DueStatus } from "./DueStatus";
 import type { BucketConfig } from "../settings";
@@ -48,8 +48,8 @@ export const PRIORITY_EMOJI: Record<TaskPriority, string> = {
  * text. The id is what the waiting task's ⛔ names, and it still shows for a
  * blocker with no text.
  */
-export function blockerLabel(task: TaskRecord, hiddenStrings: string[]): string {
-  const name = stripWikilinks(hideFilterText(task.text, hiddenStrings));
+export function blockerLabel(task: TaskRecord, display: TextDisplay): string {
+  const name = stripWikilinks(shownText(task, display));
   return `(${task.tasksId ?? ""}) ${name}`.trim();
 }
 
@@ -72,8 +72,8 @@ export function formatTasksFields(
   task: TaskRecord,
   dueStatus: DueStatus | null,
   placement: PlacementInfo,
-  waiting: WaitingInfo | null = null,
-  hiddenStrings: string[] = []
+  waiting: WaitingInfo | null,
+  display: TextDisplay
 ): FieldRow[] {
   const rows: FieldRow[] = [];
   const { autoPlacedFrom, pinnedIn, misfiledIn } = placement;
@@ -87,7 +87,7 @@ export function formatTasksFields(
   for (const blocker of waiting?.blockedBy ?? []) {
     rows.push({
       icon: "construction",
-      text: t("task.fields.blockedBy", { task: blockerLabel(blocker, hiddenStrings) }),
+      text: t("task.fields.blockedBy", { task: blockerLabel(blocker, display) }),
       truncate: true,
     });
   }

@@ -167,7 +167,8 @@ describe("With Tasks", () => {
       timeoutMsg: "the new note's tasks never showed",
     });
 
-    await tick("Pay rent");
+    // Tasks' global filter is a tag like any other to the panel, so it shows.
+    await tick("Pay rent #task");
     await waitForNote("Mixed.md", `- [x] Pay rent #task #gtd/today ✅ ${dayFromToday(0)}\n- [ ] Pack the bag #gtd/today\n`);
     // Not a task to Tasks, so it is ticked with no done date.
     await tick("Pack the bag");

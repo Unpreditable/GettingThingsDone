@@ -1,3 +1,10 @@
+## Unreleased
+
+#### Uzlabojumi
+- Panelis atceras, kuras kategorijas esat sakļāvis, katrā ierīcē atsevišķi.
+- Uzdevumā ierakstītās birkas tagad redzamas tur, kur tās uzrakstījāt: panelī un visur, kur parādās uzdevuma teksts. Noklikšķinot uz birkas, tiek atvērta tās meklēšana. Izslēgt var šeit: Iestatījumi → Rādīt birkas.
+- Novietojot peli virs apakšuzdevuma ar ↖ atzīmi, uznirstošajā logā tagad redzams tā virsuzdevums un virsuzdevuma kategorija.
+
 ## 0.4.0
 
 #### Jaunums
